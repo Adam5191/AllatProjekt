@@ -1,6 +1,6 @@
 const { Resend } = require('resend');
 
-const PASSWORD_RESET_FROM = 'Állatbörze <noreply@send.allatborze.hu>';
+const PASSWORD_RESET_FROM = process.env.EMAIL_FROM || 'Allatborze <onboarding@resend.dev>';
 
 async function sendPasswordResetEmail({ email, resetUrl }) {
     const apiKey = process.env.RESEND_API_KEY;

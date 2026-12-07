@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: allatprojekt
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci && npm run build:frontend
+    startCommand: npm start
+    healthCheckPath: /api
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        sync: false
+      - key: MONGO_DB
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: Allatborze <onboarding@resend.dev>
+      - key: CLOUDINARY_API_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

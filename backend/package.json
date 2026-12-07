@@ -6,7 +6,7 @@
     "scripts": {
         "dev": "nodemon server.js",
         "start": "node server.js",
-        "build:frontend": "npm --prefix ../frontend run build",
+        "build:frontend": "npm --prefix ../frontend ci && npm --prefix ../frontend run build",
         "grant-admin": "node scripts/grantAdmin.js",
         "test": "jest test/server.test.js"
     },
