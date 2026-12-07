@@ -19,7 +19,6 @@ function publicUser(user) {
         name: user.felhasznalonev,
         email: user.email,
         role: user.role || 'user',
-        phone: user.telefonszam || '',
     };
 }
 async function register(req, res, next) {
@@ -28,8 +27,6 @@ async function register(req, res, next) {
         const name = typeof body.name === 'string' ? body.name.trim() : '';
         const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
         const password = typeof body.password === 'string' ? body.password : '';
-        const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
-
         if (!name || !email || !password) {
             return res.status(400).json({ message: 'A név, e-mail cím és jelszó megadása kötelező.' });
         }
@@ -47,7 +44,6 @@ async function register(req, res, next) {
             felhasznalonev: name,
             email,
             jelszo: await bcrypt.hash(password, 12),
-            telefonszam: phone,
         });
 
         return res.status(201).json({

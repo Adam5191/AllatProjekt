@@ -163,28 +163,28 @@ describe('Backend és fiók API', () => {
         expect(response.text).toContain('<html');
     });
 
-    it('registers a user without requiring a settlement and returns a token', async () => {
+    it('registers a user without requiring a settlement or phone number and returns a token', async () => {
         User.exists.mockResolvedValue(false);
         User.create.mockImplementation(async (values) => ({
             id: 'user-1',
             felhasznalonev: values.felhasznalonev,
             email: values.email,
-            telefonszam: values.telefonszam,
         }));
 
         const response = await request(app).post('/api/auth/register').send({
             name: 'Teszt Elek',
             email: 'TESZT@example.com',
             password: 'secure-pass-123',
-            phone: '+36301234567',
         });
 
         expect(response.status).toBe(201);
         expect(response.body.user).toMatchObject({ name: 'Teszt Elek', email: 'teszt@example.com' });
         expect(response.body.user).not.toHaveProperty('city');
+        expect(response.body.user).not.toHaveProperty('phone');
         expect(response.body.token).toEqual(expect.any(String));
         const savedUser = User.create.mock.calls[0][0];
         expect(savedUser).not.toHaveProperty('telepules');
+        expect(savedUser).not.toHaveProperty('telefonszam');
         expect(savedUser.jelszo).not.toBe('secure-pass-123');
         expect(await bcrypt.compare('secure-pass-123', savedUser.jelszo)).toBe(true);
     });

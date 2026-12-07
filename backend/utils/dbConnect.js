@@ -16,6 +16,13 @@ const dbConnect = async () => {
         if (removedUserSettlements.modifiedCount > 0) {
             console.log(`Eltávolított felhasználói településadatok: ${removedUserSettlements.modifiedCount}`);
         }
+        const removedUserPhoneNumbers = await User.collection.updateMany(
+            { telefonszam: { $exists: true } },
+            { $unset: { telefonszam: '' } },
+        );
+        if (removedUserPhoneNumbers.modifiedCount > 0) {
+            console.log(`Eltávolított felhasználói telefonszámok: ${removedUserPhoneNumbers.modifiedCount}`);
+        }
         const migratedDescriptions = await Animal.collection.updateMany(
             {
                 $or: [

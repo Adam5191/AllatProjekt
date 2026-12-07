@@ -18,8 +18,11 @@ function invalidId(id) {
     return !mongoose.isValidObjectId(id);
 }
 
-function animalForAdmin(animal) {
+function animalForAdmin(animal, uploader = null) {
     const item = typeof animal.toObject === 'function' ? animal.toObject() : animal;
+    const populatedUploader = item.feltoltoid && typeof item.feltoltoid === 'object' && item.feltoltoid.felhasznalonev
+        ? item.feltoltoid
+        : uploader;
     return {
         ...item,
         name: item.allatnev,
@@ -33,6 +36,9 @@ function animalForAdmin(animal) {
         price: item.ar,
         priceType: item.arTipus || (item.ar === 0 ? 'free' : 'paid'),
         photos: item.kepek || [],
+        uploaderName: populatedUploader?.felhasznalonev || '',
+        uploaderEmail: populatedUploader?.email || '',
+        uploaderId: String(populatedUploader?._id || item.feltoltoid || ''),
     };
 }
 
@@ -43,7 +49,34 @@ async function listAnimals(req, res, next) {
             Animal.find().sort({ _id: -1 }).skip(skip).limit(limit),
             Animal.countDocuments(),
         ]);
-        return res.json({ animals: animals.map(animalForAdmin), page, limit, total });
+
+        const uploaderIds = [...new Set(animals
+            .map((animal) => {
+                const item = typeof animal.toObject === 'function' ? animal.toObject() : animal;
+                const uploader = item.feltoltoid;
+                return uploader && typeof uploader === 'object' && uploader._id ? String(uploader._id) : String(uploader || '');
+            })
+            .filter(Boolean))];
+
+        let uploaders = [];
+        if (uploaderIds.length) {
+            const query = User.find({ _id: { $in: uploaderIds } }).select('felhasznalonev email');
+            uploaders = await query;
+        }
+        const uploaderById = new Map(uploaders.map((uploader) => [String(uploader._id), uploader]));
+
+        return res.json({
+            animals: animals.map((animal) => {
+                const item = typeof animal.toObject === 'function' ? animal.toObject() : animal;
+                const uploaderId = item.feltoltoid && typeof item.feltoltoid === 'object'
+                    ? String(item.feltoltoid._id || '')
+                    : String(item.feltoltoid || '');
+                return animalForAdmin(animal, uploaderById.get(uploaderId));
+            }),
+            page,
+            limit,
+            total,
+        });
     } catch (error) {
         return next(error);
     }
@@ -170,14 +203,13 @@ async function listUsers(req, res, next) {
     try {
         const { page, limit, skip } = pageOptions(req.query);
         const [users, total] = await Promise.all([
-            User.find().select('felhasznalonev email telefonszam role createdAt').sort({ _id: -1 }).skip(skip).limit(limit),
+            User.find().select('felhasznalonev email role createdAt').sort({ _id: -1 }).skip(skip).limit(limit),
             User.countDocuments(),
         ]);
         return res.json({ users: users.map((user) => ({
             id: user.id,
             name: user.felhasznalonev,
             email: user.email,
-            phone: user.telefonszam || '',
             role: user.role || 'user',
             createdAt: user.createdAt,
         })), page, limit, total });
@@ -190,7 +222,7 @@ async function updateUser(req, res, next) {
     try {
         if (invalidId(req.params.id)) return res.status(400).json({ message: 'Érvénytelen felhasználó-azonosító.' });
         const body = req.body || {};
-        const allowed = new Set(['name', 'email', 'phone']);
+        const allowed = new Set(['name', 'email']);
         if (!Object.keys(body).length || Object.keys(body).some((key) => !allowed.has(key))) {
             return res.status(400).json({ message: 'Csak a felhasználói profilmezők módosíthatók.' });
         }
@@ -205,12 +237,8 @@ async function updateUser(req, res, next) {
             if (email.length > 254 || !EMAIL_PATTERN.test(email)) return res.status(400).json({ message: 'Adj meg egy érvényes e-mail címet.' });
             user.email = email;
         }
-        if (body.phone !== undefined) {
-            if (typeof body.phone !== 'string' || body.phone.trim().length > 40) return res.status(400).json({ message: 'Érvénytelen telefonszám.' });
-            user.telefonszam = body.phone.trim();
-        }
         await user.save();
-        return res.json({ user: { id: user.id, name: user.felhasznalonev, email: user.email, phone: user.telefonszam || '', role: user.role || 'user', createdAt: user.createdAt } });
+        return res.json({ user: { id: user.id, name: user.felhasznalonev, email: user.email, role: user.role || 'user', createdAt: user.createdAt } });
     } catch (error) {
         if (error.code === 11000) return res.status(409).json({ message: 'Ezzel az e-mail címmel már létezik fiók.' });
         return next(error);

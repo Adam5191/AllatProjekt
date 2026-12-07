@@ -18,7 +18,6 @@ const fields = {
   ],
   user: [
     ['name', 'Teljes név', 'text', true], ['email', 'E-mail cím', 'email', true],
-    ['phone', 'Telefonszám', 'text'],
   ],
 };
 
@@ -89,6 +88,18 @@ function animalRow(animal) {
   row.append(name);
   row.append(textCell(({ sale: 'Eladó', sold: 'Elkelt' })[animal.listingType] || animal.listingType));
   row.append(textCell(animal.city));
+  const uploader = document.createElement('td');
+  const uploaderName = document.createElement('strong');
+  uploaderName.textContent = animal.uploaderName || 'Ismeretlen feladó';
+  if (animal.uploaderEmail) {
+    const uploaderEmail = document.createElement('small');
+    uploaderEmail.className = 'subline';
+    uploaderEmail.textContent = animal.uploaderEmail;
+    uploader.append(uploaderName, uploaderEmail);
+  } else {
+    uploader.append(uploaderName);
+  }
+  row.append(uploader);
   row.append(textCell(Number(animal.price) === 0 ? 'Ingyenes' : `${Number(animal.price).toLocaleString('hu-HU')} Ft`));
   row.append(actionCell(animal, 'animal'));
   return row;
@@ -99,10 +110,7 @@ function userRow(user) {
   const name = document.createElement('td');
   const title = document.createElement('strong');
   title.textContent = user.name || 'Névtelen';
-  const phone = document.createElement('small');
-  phone.className = 'subline';
-  phone.textContent = user.phone || 'Telefonszám nincs megadva';
-  name.append(title, phone);
+  name.append(title);
   row.append(name, textCell(user.email));
   const role = document.createElement('td');
   const badge = document.createElement('span');
@@ -147,7 +155,7 @@ function renderTable() {
   const table = document.createElement('table');
   table.className = 'admin-table';
   const headings = activeSection === 'animals'
-    ? ['Állat', 'Hirdetés', 'Település', 'Ár', 'Műveletek']
+    ? ['Állat', 'Hirdetés', 'Település', 'Feladó', 'Ár', 'Műveletek']
     : ['Név', 'E-mail', 'Szerepkör', 'Műveletek'];
   const thead = document.createElement('thead');
   const headingRow = document.createElement('tr');
@@ -405,7 +413,7 @@ async function deleteListingPhoto(photo, item, button) {
 function openEditor(type, record) {
   const values = type === 'animal'
     ? { name: record.name || '', listingType: record.listingType || 'sale', species: record.species || '', breed: record.breed || '', gender: record.gender || '', birthMonth: record.birthMonth || '', city: record.city || '', priceType: record.priceType || 'paid', price: record.price ?? 0, description: record.description || '' }
-    : { name: record.name || '', email: record.email || '', phone: record.phone || '', city: record.city || '' };
+    : { name: record.name || '', email: record.email || '' };
   editingRecord = { type, record, values };
   $('#editor-title').textContent = type === 'animal' ? 'Hirdetés szerkesztése' : 'Felhasználó szerkesztése';
   renderEditorFields();

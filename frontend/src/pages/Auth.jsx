@@ -7,7 +7,6 @@ const icons = {
   user: <><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
   personAdd: <><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M19 8v6m-3-3h6" /></>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
-  phone: <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z" />,
   lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3" /></>,
   enter: <><path d="M10 17l5-5-5-5m5 5H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></>,
   check: <path d="m5 12 4 4L19 6" />,
@@ -82,7 +81,6 @@ function Auth({ mode }) {
           password: values.get('password'),
           ...(isRegister ? {
             name: values.get('name'),
-            phone: values.get('phone'),
           } : {}),
         };
 
@@ -135,7 +133,6 @@ function Auth({ mode }) {
               autoComplete="email"
               required
             />}
-            {isRegister && <AuthField icon="phone" label="Telefonszám (nem kötelező)" name="phone" type="tel" autoComplete="tel" />}
             {!isForgotPassword && <AuthField icon="lock" label={isResetPassword ? 'Új jelszó' : 'Jelszó'} name="password" type="password" minLength="8" maxLength="72" autoComplete={isRegister || isResetPassword ? 'new-password' : 'current-password'} required />}
             {(isRegister || isResetPassword) && <AuthField icon="lock" label="Jelszó megerősítése" name="password-confirmation" type="password" minLength="8" maxLength="72" autoComplete="new-password" required />}
             {isRegister && <label className="auth-consent"><input type="checkbox" name="consent" /><span>Elfogadom az adatkezelési tájékoztatót</span></label>}

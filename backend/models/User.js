@@ -7,7 +7,6 @@ const userSchema = new mongoose.Schema({
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     passwordResetToken: { type: String, default: undefined, select: false, index: true },
     passwordResetExpires: { type: Date, default: undefined, select: false },
-    telefonszam: { type: String, default: '', trim: true },
 }, { timestamps: true });
 
 module.exports = mongoose.model('user', userSchema);
