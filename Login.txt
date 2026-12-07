@@ -1,7 +1,0 @@
-Vendég fiók:
-vendeg@allatborze.hu
-start123
-
-Admin fiók:
-admin@allatborze.hu
-adminaccess123
