@@ -1,0 +1,226 @@
+/* Alap oldalelrendezés */
+.my-listings-page {
+  color: #23332d;
+  margin: 0 auto;
+  max-width: 1180px;
+  min-height: calc(100vh - 130px);
+  padding: 48px 24px 80px;
+}
+
+/* Címsor és új hirdetés gomb */
+.my-listings-heading {
+  align-items: end;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.my-listings-heading .animals-eyebrow {
+  color: #6b947d;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin: 0;
+}
+
+.my-listings-heading h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 8px 0;
+}
+
+.my-listings-heading p:last-child {
+  color: #69766f;
+  margin: 0;
+}
+
+.my-listings-heading > a,
+.my-listings-empty > a {
+  background: #347b5c;
+  border-radius: 12px;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 13px 18px;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.my-listings-heading > a:hover,
+.my-listings-empty > a:hover {
+  background: #286849;
+  transform: translateY(-1px);
+}
+
+/* Saját hirdetések rácsa */
+.my-listings-grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.my-listing-card {
+  background: #ffffff;
+  border: 1px solid #e9eeeb;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px #1d382b0a;
+  overflow: hidden;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.my-listing-card:hover {
+  box-shadow: 0 14px 32px rgb(29 56 43 / 12%);
+  transform: translateY(-3px);
+}
+
+.my-listing-card.is-sold {
+  opacity: 0.78;
+}
+
+.my-listing-card > img,
+.my-listing-no-photo {
+  background: #f0f2ef;
+  display: block;
+  height: 205px;
+  width: 100%;
+}
+
+.my-listing-card > img {
+  object-fit: contain;
+}
+
+.my-listing-no-photo {
+  align-items: center;
+  color: #71807d;
+  display: flex;
+  justify-content: center;
+}
+
+/* Kártya tartalma */
+.my-listing-content {
+  padding: 18px;
+}
+
+.my-listing-content .animals-badge {
+  background: #eaf4ed;
+  border-radius: 20px;
+  color: #347b5c;
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+}
+
+.my-listing-content h2 {
+  margin: 12px 0 8px;
+}
+
+.my-listing-content p {
+  color: #69766f;
+  margin: 0.4rem 0;
+}
+
+/* Hirdetésműveletek */
+.my-listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.my-listing-actions button,
+.my-listing-actions a {
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 10px 12px;
+  text-decoration: none;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.my-listing-actions button:hover:not(:disabled),
+.my-listing-actions a:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+.my-listing-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.my-listing-status {
+  background: #e8f3ec;
+  color: #24634e;
+}
+
+.my-listing-delete {
+  background: #fff0ed;
+  color: #a63e2d;
+}
+
+/* Üzenetek, hibák és üres állapot */
+.my-listings-error {
+  background: #fff0ed;
+  border-radius: 10px;
+  color: #a63e2d;
+  padding: 12px;
+}
+
+.my-listings-message,
+.my-listings-empty {
+  color: #69766f;
+  padding: 24px;
+  text-align: center;
+}
+
+.my-listings-message {
+  grid-column: 1 / -1;
+}
+
+.my-listings-message a {
+  color: #24634e;
+  font-weight: 700;
+}
+
+.my-listings-empty {
+  background: #ffffff;
+  border: 1px solid #e9eeeb;
+  border-radius: 18px;
+  margin: 2rem auto;
+  max-width: 600px;
+}
+
+.my-listings-empty h1 {
+  color: #23332d;
+}
+
+.my-listings-empty > a {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+/* Billentyűzetes fókusz */
+.my-listings-heading > a:focus-visible,
+.my-listings-empty > a:focus-visible,
+.my-listing-actions button:focus-visible,
+.my-listing-actions a:focus-visible,
+.my-listings-message a:focus-visible {
+  outline: 3px solid #8fc5a6;
+  outline-offset: 3px;
+}
+
+/* Mobilnézet */
+@media (max-width: 620px) {
+  .my-listings-page {
+    padding: 32px 16px 56px;
+  }
+
+  .my-listings-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

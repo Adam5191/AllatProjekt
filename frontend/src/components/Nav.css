@@ -1,18 +1,142 @@
+.nav-felso-sav {
+  align-items: center;
+  background-color: #123e37;
+  color: #ffffff;
+  display: flex;
+  font-size: 0.72rem;
+  gap: 1rem;
+  justify-content: flex-end;
+  padding: 0.45rem max(3.5%, calc((100% - 1480px) / 2));
+}
+
+.nav-felso-sav div {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.nav-felso-sav a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.nav-felso-sav button {
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+}
+
 .nav-kontener {
-    background-color: #1f5f46;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 1.5rem;
+  align-items: center;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e6ebe7;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.85rem max(5%, calc((100% - 1100px) / 2));
+}
+
+.nav-kontener a {
+  color: #17483e;
+  text-decoration: none;
+}
+
+.nav-kontener button.nav-bejelentkezes {
+  background: transparent;
+  border: 0;
+  color: #17483e;
+  cursor: pointer;
+  font: inherit;
+}
+
+.nav-kontener nav,
+.nav-muveletek {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.nav-kontener nav a {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.nav-kontener .nav-logo {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.nav-kontener .nav-feltoltes {
+  background-color: #f47745;
+  border-radius: 1.5rem;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.7rem 1rem;
+}
+
+.nav-kontener .nav-regisztracio {
+  border: 1px solid #dce6e1;
+  border-radius: 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.65rem 0.9rem;
+}
+
+.nav-kontener a:hover,
+.nav-felso-sav a:hover {
+  opacity: 0.8;
+}
+
+@media (max-width: 760px) {
+  .nav-kontener {
+    padding: 0.75rem 1rem;
+  }
+
+  .nav-kontener .nav-logo {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .nav-kontener nav,
+  .nav-muveletek {
+    flex: 1 1 100%;
+  }
+
+  .nav-kontener { padding: 0.75rem 1rem; }
+  .nav-kontener .nav-logo { flex-basis: 100%; text-align: center; }
+  .nav-kontener nav, .nav-muveletek { flex: 1 1 100%; }
+
+  .nav-kontener {
     justify-content: center;
-    padding: 1rem;
+  }
 
-    a {
-        color: white;
-        text-decoration: none;
-    }
+  .nav-kontener nav,
+  .nav-muveletek {
+    justify-content: center;
+  }
+}
 
-    a:hover {
-        text-decoration: underline;
-    }
+@media (max-width: 480px) {
+  .nav-felso-sav {
+    justify-content: center;
+  }
+
+  .nav-felso-sav div {
+    display: none;
+  }
+
+  .nav-kontener nav,
+  .nav-muveletek {
+    gap: 0.75rem;
+  }
+
+  .nav-kontener nav a,
+  .nav-muveletek a {
+    font-size: 0.8rem;
+  }
 }

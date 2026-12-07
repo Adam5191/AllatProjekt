@@ -1,0 +1,343 @@
+/* Alap oldalelrendezés */
+.animals-page {
+  color: #23332d;
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 48px 24px 80px;
+}
+
+/* Címsor és fő művelet */
+.animals-heading {
+  align-items: end;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+
+.animals-eyebrow {
+  color: #6b947d;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin: 0;
+}
+
+.animals-heading h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 8px 0;
+}
+
+.animals-heading > a,
+.animals-search button {
+  background: #347b5c;
+  border: 0;
+  border-radius: 12px;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 13px 18px;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.animals-heading > a:hover,
+.animals-search button:hover {
+  background: #286849;
+  transform: translateY(-1px);
+}
+
+/* Kereső űrlap */
+.animals-search {
+  align-items: start;
+  background: #ffffff;
+  border: 1px solid #e6ece8;
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+  padding: 20px;
+}
+
+.animals-search label {
+  color: #56665d;
+  display: grid;
+  font-size: 0.9rem;
+  font-weight: 600;
+  gap: 7px;
+}
+
+.animals-search input,
+.animals-search select {
+  background: #ffffff;
+  border: 1px solid #dfe7e2;
+  border-radius: 10px;
+  color: #23332d;
+  font: inherit;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.animals-search .animals-price-options {
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 12px 20px;
+  margin: 0;
+  padding: 0;
+  align-content: start;
+}
+
+.animals-price-options legend {
+  color: #56665d;
+  font-size: 0.9rem;
+  font-weight: 600;
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+  padding: 0;
+}
+
+.animals-search .animals-price-options label {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.animals-price-options label:has(input:checked) {
+  background: #eaf4ed;
+  color: #286849;
+}
+
+.animals-search .animals-price-options input[type="radio"] {
+  accent-color: #347b5c;
+  margin: 0;
+  min-height: auto;
+  padding: 0;
+}
+
+.animals-search:has(input[name="priceType"][value="free"]:checked) .animals-max-price {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  visibility: hidden;
+}
+
+.animals-max-price {
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+}
+
+.animals-search-actions {
+  align-items: center;
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 16px;
+}
+
+.animals-search-actions a {
+  color: #347b5c;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.animals-search-actions a:hover {
+  text-decoration: underline;
+}
+
+.animals-results-count {
+  color: #69766f;
+  font-size: 0.9rem;
+  margin: 0 0 16px;
+}
+
+.animals-search input:focus,
+.animals-search select:focus {
+  border-color: #347b5c;
+  outline: 3px solid rgb(52 123 92 / 15%);
+}
+
+/* Hirdetéskártyák */
+.animals-grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+}
+
+.animals-card {
+  position: relative;
+  position: relative;
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e9eeeb;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px #1d382b0a;
+  overflow: hidden;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.animals-card-link {
+  color: inherit;
+  display: block;
+  height: 100%;
+  text-decoration: none;
+}
+
+.animals-card-link:focus-visible {
+  outline: 3px solid #347b5c;
+  outline-offset: -3px;
+}
+
+.animals-card:hover {
+  box-shadow: 0 14px 32px rgb(29 56 43 / 12%);
+  transform: translateY(-3px);
+}
+
+.animals-card-link > img,
+.animals-card-placeholder {
+  background: #f0f2ef;
+  display: block;
+  height: 205px;
+  width: 100%;
+}
+
+.animals-card-link > img {
+  object-fit: contain;
+}
+
+.animals-card-placeholder {
+  align-items: center;
+  color: #7a9b88;
+  display: flex;
+  font-size: 3rem;
+  justify-content: center;
+}
+
+.animals-card-link > div {
+  padding: 18px;
+}
+
+.animals-badge {
+  background: #eaf4ed;
+  border-radius: 20px;
+  color: #347b5c;
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+}
+
+.animals-badge.is-sold {
+  background: #f0eeee;
+  color: #6f6868;
+}
+
+.animals-card h2 {
+  margin: 12px 0 8px;
+}
+
+.animals-card p,
+.animals-status {
+  color: #69766f;
+}
+
+.animals-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.animals-card strong {
+  color: #2b704e;
+  display: block;
+  font-size: 1.15rem;
+  margin-top: 16px;
+}
+
+.animals-card-cta {
+  color: #347b5c;
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 750;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.animals-contact {
+  font-weight: 700;
+  margin: 12px 0 0 !important;
+}
+
+.animals-contact a {
+  color: #24634e;
+  text-decoration: none;
+}
+
+.animals-contact a:hover {
+  text-decoration: underline;
+}
+
+/* Betöltési, üres és hibaállapotok */
+.animals-status {
+  grid-column: 1 / -1;
+  padding: 24px;
+  text-align: center;
+}
+
+/* Billentyűzetes fókusz */
+.animals-heading > a:focus-visible,
+.animals-search button:focus-visible,
+.animals-search-actions a:focus-visible,
+.animals-contact a:focus-visible {
+  outline: 3px solid #8fc5a6;
+  outline-offset: 3px;
+}
+
+/* Mobilnézet */
+@media (max-width: 620px) {
+  .animals-page {
+    padding: 32px 16px 56px;
+  }
+
+  .animals-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .animals-search {
+    align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .animals-search button {
+    width: 100%;
+  }
+
+  .animals-search-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .animals-search-actions a {
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .animals-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.animals-kedvenc {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+}

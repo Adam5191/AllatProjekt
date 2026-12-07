@@ -1,0 +1,166 @@
+.account-page {
+  color: #23332d;
+  margin: 0 auto;
+  max-width: 1180px;
+  min-height: calc(100vh - 130px);
+  padding: 48px 24px 80px;
+}
+
+.account-heading p {
+  color: #6b947d;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin: 0;
+}
+
+.account-heading h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 8px 0 28px;
+}
+
+.account-grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.account-card,
+.account-danger-zone,
+.account-empty {
+  background: #fff;
+  border: 1px solid #e7ece9;
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+
+.account-card {
+  padding: 24px;
+}
+
+.account-card h2,
+.account-danger-zone h2 {
+  margin: 0 0 18px;
+}
+
+.account-card form {
+  display: grid;
+  gap: 16px;
+}
+
+.account-card label {
+  color: #526159;
+  display: grid;
+  font-size: 0.88rem;
+  font-weight: 700;
+  gap: 7px;
+}
+
+.account-card input {
+  border: 1px solid #d9e2dd;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: #23332d;
+  font: inherit;
+  padding: 12px;
+  width: 100%;
+}
+
+.account-card input:disabled {
+  background: #f2f5f3;
+}
+
+.account-card button,
+.account-danger-zone button,
+.account-empty a {
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  padding: 12px 16px;
+  text-decoration: none;
+}
+
+.account-card button {
+  background: #347b5c;
+  color: #fff;
+}
+
+.account-card button:disabled,
+.account-danger-zone button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-message {
+  border-radius: 10px;
+  margin: 0 0 18px;
+  padding: 12px;
+}
+
+.account-error {
+  background: #fff0ed;
+  color: #a63e2d;
+}
+
+.account-success {
+  background: #eaf4ed;
+  color: #24634e;
+}
+
+.account-danger-zone {
+  align-items: center;
+  background: #fffafa;
+  border-color: #edc9c2;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin-top: 22px;
+  padding: 22px;
+}
+
+.account-danger-zone h2 {
+  color: #a63e2d;
+  margin-bottom: 6px;
+}
+
+.account-danger-zone p {
+  color: #69766f;
+  margin: 0;
+}
+
+.account-danger-zone button {
+  background: #b84a38;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.account-empty {
+  margin: 60px auto;
+  max-width: 600px;
+  padding: 36px;
+  text-align: center;
+}
+
+.account-empty a {
+  background: #347b5c;
+  color: #fff;
+  display: inline-block;
+  margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .account-page {
+    padding: 32px 16px 56px;
+  }
+
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-danger-zone {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

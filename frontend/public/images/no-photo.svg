@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" fill="none">
+  <rect width="640" height="480" fill="#F0F4F1"/>
+  <rect x="220" y="135" width="200" height="150" rx="18" stroke="#9AAFA2" stroke-width="12"/>
+  <circle cx="320" cy="210" r="34" stroke="#9AAFA2" stroke-width="12"/>
+  <path d="M250 135L270 108H370L390 135" stroke="#9AAFA2" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="320" y="350" fill="#718078" font-family="Arial, sans-serif" font-size="25" text-anchor="middle">Nincs feltöltött kép</text>
+</svg>

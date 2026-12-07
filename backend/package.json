@@ -5,7 +5,10 @@
     "main": "server.js",
     "scripts": {
         "dev": "nodemon server.js",
-        "start": "node server.js"
+        "start": "node server.js",
+        "build:frontend": "npm --prefix ../frontend run build",
+        "grant-admin": "node scripts/grantAdmin.js",
+        "test": "jest test/server.test.js"
     },
     "keywords": [
         "állatok"
@@ -14,13 +17,18 @@
     "license": "ISC",
     "type": "commonjs",
     "dependencies": {
+        "@jest/globals": "^30.5.2",
         "bcrypt": "^6.0.0",
+        "cloudinary": "^2.11.0",
         "cors": "^2.8.6",
         "dotenv": "^18.0.6",
         "ejs": "^7.0.1",
         "express": "^5.2.1",
+        "jest": "^30.5.2",
         "mongoose": "^9.11.0",
-        "mysql2": "^3.24.5"
+        "multer": "^2.0.2",
+        "resend": "^6.38.1",
+        "supertest": "^7.3.1"
     },
     "devDependencies": {
         "nodemon": "^3.1.14"

@@ -1,0 +1,36 @@
+.like-button {
+  align-items: center;
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  color: #f47745;
+  cursor: pointer;
+  display: flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+}
+
+.like-button svg {
+  fill: transparent;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 18px;
+}
+
+.like-button.is-liked svg {
+  fill: currentColor;
+}
+
+.like-button:hover {
+  transform: scale(1.05);
+}
+
+.like-button:focus-visible {
+  outline: 3px solid rgb(244 119 69 / 25%);
+  outline-offset: 2px;
+}

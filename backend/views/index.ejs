@@ -1,21 +1,24 @@
 <!DOCTYPE html>
 <html lang="hu">
-    <head>
-        <meta charset="UTF-8" />
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0"
-        />
-        <link
-            rel="stylesheet"
-            href="/css/main.css"
-        />
-        <title>Főoldal</title>
-    </head>
-    <body>
-        <%- include('./nav.ejs') %>
-        <div id="fo-kontener">
-            <h1>Isten hozott az alkalmazás szerver oldalán!</h1>
-        </div>
-    </body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="/css/main.css"
+    />
+    <title>Állatbörze szerver</title>
+  </head>
+  <body>
+    <%- include('./nav.ejs') %>
+    <div id="fo-kontener">
+      <h1>Az Állatbörze backend működik.</h1>
+      <p>A backend állapotát és végpontjait a <a href="/api">/api áttekintő oldalon</a> találod.</p>
+      <p>Fejlesztés közben a frontend: <a href="http://localhost:3000">http://localhost:3000</a>.</p>
+    </div>
+  </body>
 </html>

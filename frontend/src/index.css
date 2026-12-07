@@ -1,10 +1,26 @@
 :root {
-    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --mono: ui-monospace, Consolas, monospace;
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  color: #153d38;
+  font-family: var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-    font-family: var(--sans);
-    margin: 0px;
-    padding: 0px;
+  background: #f6f7f4;
+  font-family: var(--sans);
+  margin: 0;
+  min-width: 320px;
+  padding: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
 }

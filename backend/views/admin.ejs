@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Admin vezérlőpult - Állatbörze</title>
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="brand" href="/">🐾 Állatbörze</a>
+      <p class="eyebrow">BACKEND KEZELÉS</p>
+      <h1>Vezérlőpult</h1>
+      <nav aria-label="Admin menü">
+        <button type="button" class="nav-tab is-active" data-section="animals">Hirdetések</button>
+        <button type="button" class="nav-tab" data-section="users">Felhasználók</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a href="/dashboard">Statisztikai dashboard</a>
+        <a href="/api">Backend áttekintő</a>
+        <form method="post" action="/admin/logout"><button type="submit" class="logout-button">Kijelentkezés</button></form>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="topbar">
+        <div><p class="eyebrow">RENDSZERKEZELÉS</p><h2 id="section-title">Hirdetések</h2><p class="muted">Bejelentkezve: <strong><%= adminName %></strong></p></div>
+        <div class="count-card"><span id="total-count">—</span><small>rekord összesen</small></div>
+      </header>
+      <div id="message" class="message" role="status" hidden></div>
+      <section id="loading" class="loading-card">Adatok betöltése…</section>
+      <section id="table-container" class="table-card" hidden></section>
+      <nav id="pagination" class="pagination" aria-label="Lapozás" hidden>
+        <span id="page-label"></span>
+        <div><button id="previous-page" type="button">Előző</button><button id="next-page" type="button">Következő</button></div>
+      </nav>
+    </main>
+  </div>
+  <dialog id="editor-dialog" class="editor-dialog">
+    <form id="editor-form" method="dialog">
+      <header class="dialog-header"><div><p class="eyebrow">ADATOK MÓDOSÍTÁSA</p><h2 id="editor-title">Szerkesztés</h2></div><button type="button" class="icon-button" id="close-editor" aria-label="Bezárás">×</button></header>
+      <div id="editor-fields" class="editor-fields"></div>
+      <footer class="dialog-actions"><button type="button" class="secondary-button" id="cancel-editor">Mégse</button><button type="submit" class="primary-button">Változtatások mentése</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

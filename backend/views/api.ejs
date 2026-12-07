@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Backend áttekintő - Állatbörze</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, Segoe UI, sans-serif; color: #173c34; background: #f3f7f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #123e37; color: white; padding: 1.4rem max(1.25rem, calc((100% - 1080px) / 2)); }
+    header a { color: #fff; text-decoration: none; }
+    header strong { font-size: 1.15rem; }
+    main { margin: 2rem auto; max-width: 1080px; padding: 0 1.25rem 3rem; }
+    h1 { margin: 0 0 .45rem; }
+    .intro { color: #5d7169; margin: 0 0 1.5rem; }
+    .status-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-bottom: 1.5rem; }
+    .card { background: #fff; border: 1px solid #e0e9e3; border-radius: 14px; padding: 1.2rem; }
+    .status { align-items: center; display: flex; gap: .65rem; font-weight: 700; }
+    .dot { background: #c94d3c; border-radius: 50%; height: .7rem; width: .7rem; }
+    .dot.on { background: #32a576; }
+    .muted { color: #65766f; font-size: .92rem; }
+    h2 { font-size: 1.15rem; margin: 0 0 .8rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #edf1ee; padding: .8rem .45rem; text-align: left; vertical-align: top; }
+    th { color: #5e7069; font-size: .82rem; text-transform: uppercase; }
+    code { background: #edf4ef; border-radius: 5px; color: #1b5b4b; padding: .15rem .35rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
+    .button { background: #f47745; border-radius: 999px; color: white; display: inline-block; font-weight: 700; padding: .7rem 1rem; text-decoration: none; }
+    .button.secondary { background: #17483e; }
+    @media (max-width: 600px) { table, tbody, tr, td { display: block; } thead { display: none; } tr { border-bottom: 1px solid #edf1ee; padding: .5rem 0; } td { border: 0; padding: .3rem 0; } }
+  </style>
+</head>
+<body>
+  <header><a href="/"><strong> Állatbörze - Backend áttekintő</strong></a></header>
+  <main>
+    <section class="status-grid" aria-label="Szerverállapot">
+      <article class="card">
+        <div class="status"><span class="dot on"></span>Express szerver: elérhető</div>
+        <p class="muted">A szerver címe: <code>http://localhost:<%= process.env.PORT || 3600 %></code></p>
+      </article>
+      <article class="card">
+        <div class="status"><span class="dot <%= dbConnected ? 'on' : '' %>"></span>MongoDB: <%= dbConnected ? 'csatlakoztatva' : 'nincs csatlakoztatva' %></div>
+        <p class="muted"><% if (dbConnected) { %>Regisztrált felhasználók: <strong><%= userCount %></strong><% } else { %>Ellenőrizd a backend .env fájlban a MONGO_DB értékét és a MongoDB futását.<% } %></p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>API-végpontok</h2>
+      <table>
+        <thead><tr><th>Módszer</th><th>Útvonal</th><th>Leírás</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td><code>/api</code></td><td>Ez az áttekintő oldal és a backend állapota.</td></tr>
+          <tr><td>GET</td><td><code>/dashboard</code></td><td>Részletes adatdashboard felhasználó- és hirdetésstatisztikákkal.</td></tr>
+          <tr><td>GET</td><td><code>/api/dashboard</code></td><td>A dashboard összesített adatai JSON-formátumban.</td></tr>
+          <tr><td>POST</td><td><code>/api/auth/register</code></td><td>Új fiók létrehozása; a jelszó hash-elve mentődik a MongoDB users gyűjteményébe.</td></tr>
+          <tr><td>POST</td><td><code>/api/auth/login</code></td><td>Bejelentkezés és aláírt, 7 napig érvényes token kiadása.</td></tr>
+          <tr><td>GET</td><td><code>/api/animals</code></td><td>Állathirdetések listázása; nem igényel bejelentkezést.</td></tr>
+          <tr><td>GET</td><td><code>/api/animals/:id</code></td><td>Egy hirdetés lekérése.</td></tr>
+          <tr><td>POST</td><td><code>/api/animals</code></td><td>Hirdetés és legfeljebb 5 kép feltöltése; bejelentkezést igényel.</td></tr>
+          <tr><td>GET</td><td><code>/api/animals/mine</code></td><td>A bejelentkezett felhasználó saját hirdetései.</td></tr>
+          <tr><td>PATCH</td><td><code>/api/animals/:id/status</code></td><td>Saját hirdetés állapotának módosítása, például eladottra vagy újra eladóra.</td></tr>
+          <tr><td>DELETE</td><td><code>/api/animals/:id</code></td><td>Saját hirdetés és feltöltött képeinek törlése.</td></tr>
+        </tbody>
+      </table>
+      <div class="actions">
+        <a class="button" href="/dashboard">Dashboard megnyitása</a>
+        <a class="button secondary" href="/api/dashboard">Dashboard JSON</a>
+        <a class="button secondary" href="/api/animals">Hirdetések JSON-adatainak megnyitása</a>
+        <a class="button" href="http://localhost:3000">Frontend megnyitása (fejlesztés)</a>
+        <a class="button secondary" href="http://localhost:3000/login">Bejelentkezés</a>
+        <a class="button secondary" href="http://localhost:3000/register">Regisztráció</a>
+        <a class="button secondary" href="/admin">Admin vezérlőpult</a>
+      </div>
+    </section>
+    <% if (typeof databaseError !== 'undefined') { %><p class="muted">Adatbázis-lekérdezési hiba: <%= databaseError %></p><% } %>
+  </main>
+</body>
+</html>

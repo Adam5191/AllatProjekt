@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Admin bejelentkezés - Állatbörze</title>
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-login-page">
+  <main class="login-card">
+    <a class="brand" href="/">🐾 Állatbörze</a>
+    <p class="eyebrow">BACKEND KEZELÉS</p>
+    <h1>Admin bejelentkezés</h1>
+    <p class="muted">A vezérlőpult eléréséhez admin jogosultság szükséges.</p>
+    <% if (error) { %><p class="alert" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/admin/login" class="login-form">
+      <label>E-mail cím<input type="email" name="email" autocomplete="username" required autofocus value="<%= email || '' %>" /></label>
+      <label>Jelszó<input type="password" name="password" autocomplete="current-password" required /></label>
+      <button class="primary-button" type="submit">Bejelentkezés</button>
+    </form>
+    <a class="back-link" href="/api">Vissza a főoldalra</a>
+  </main>
+</body>
+</html>

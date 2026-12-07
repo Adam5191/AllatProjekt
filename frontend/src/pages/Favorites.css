@@ -1,0 +1,125 @@
+.favorites-page {
+  color: #23332d;
+  margin: 0 auto;
+  max-width: 1180px;
+  min-height: calc(100vh - 130px);
+  padding: 48px 24px 80px;
+}
+
+.favorites-heading {
+  margin-bottom: 28px;
+}
+
+.favorites-heading h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 8px 0;
+}
+
+.favorites-heading p:last-child,
+.favorites-status {
+  color: #69766f;
+}
+
+.favorites-grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+}
+
+.favorites-card {
+  background: #fff;
+  border: 1px solid #e9eeeb;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px #1d382b0a;
+  overflow: hidden;
+  position: relative;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.favorites-kedvenc {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+}
+
+.favorites-card:hover {
+  box-shadow: 0 14px 32px rgb(29 56 43 / 12%);
+  transform: translateY(-3px);
+}
+
+.favorites-card-link {
+  color: inherit;
+  display: block;
+  text-decoration: none;
+}
+
+.favorites-card-link > img,
+.favorites-card-placeholder {
+  background: #f0f2ef;
+  display: block;
+  height: 205px;
+  width: 100%;
+}
+
+.favorites-card-link > img {
+  object-fit: contain;
+}
+
+.favorites-card-placeholder {
+  align-items: center;
+  color: #71807d;
+  display: flex;
+  justify-content: center;
+}
+
+.favorites-card-content {
+  padding: 18px;
+}
+
+.favorites-card-content h2 {
+  margin: 12px 0 8px;
+}
+
+.favorites-card-content p {
+  color: #69766f;
+  margin: 6px 0;
+}
+
+.favorites-card-content strong {
+  color: #2b704e;
+  display: block;
+  margin-top: 16px;
+}
+
+.favorites-card-cta {
+  color: #347b5c;
+  display: inline-block;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.favorites-empty {
+  background: #fff;
+  border: 1px solid #e6ece8;
+  border-radius: 18px;
+  margin: 36px auto 0;
+  max-width: 620px;
+  padding: 42px 24px;
+  text-align: center;
+}
+
+.favorites-empty p {
+  color: #69766f;
+}
+
+.favorites-empty a {
+  background: #347b5c;
+  border-radius: 12px;
+  color: #fff;
+  display: inline-block;
+  font-weight: 700;
+  margin-top: 10px;
+  padding: 13px 18px;
+  text-decoration: none;
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Adatdashboard - Állatbörze</title>
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/api"><span class="brand-mark"></span>Állatbörze</a>
+      <div class="sidebar-footer">
+        <p class="sidebar-label">Backend eszközök</p>
+        <nav class="backend-tools" aria-label="Backend eszközök">
+          <a class="backend-tool-button" href="/admin">Admin vezérlőpult</a>
+          <a class="backend-tool-button" href="/api">Backend áttekintő</a>
+          <a class="backend-tool-button" href="/api/animals">Hirdetések JSON</a>
+          <a class="backend-tool-button" href="/api/dashboard">Dashboard JSON</a>
+        </nav>
+      </div>
+      <div>
+        <p class="sidebar-label">Áttekintés</p>
+        <nav class="sidebar-nav" aria-label="Dashboard menü">
+          <a class="active" href="#overview"> Főoldal</a>
+          <a href="#statuses"> Hirdetések</a>
+          <a href="#places"> Települések</a>
+          <a href="#recent"> Legutóbbiak</a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="topbar" id="overview">
+        <div>
+          <span class="eyebrow">Admin dashboard</span>
+          <h1>Adatáttekintés</h1>
+          <p class="subtitle">Frissítve: <%= new Date().toLocaleString('hu-HU') %></p>
+        </div>
+        <span class="connection <%= dbConnected ? '' : 'offline' %>">
+          <%= dbConnected ? ' MongoDB csatlakoztatva' : ' MongoDB nem csatlakozik' %>
+        </span>
+      </header>
+
+      <div class="dashboard-content">
+        <% if (!dbConnected) { %>
+          <section class="card notice">
+            <strong>Az adatbázis nem csatlakozik.</strong>
+            <p>A dashboard az adatokat a MongoDB kapcsolat helyreállása után jeleníti meg.</p>
+          </section>
+        <% } else { %>
+          <section class="metric-grid" aria-label="Összesített adatok">
+            <article class="card metric-card"><span class="metric-icon"></span><div><span class="metric-label">Felhasználók</span><strong class="metric-value"><%= stats.users %></strong></div></article>
+            <article class="card metric-card"><span class="metric-icon orange"></span><div><span class="metric-label">Összes hirdetés</span><strong class="metric-value"><%= stats.animals %></strong></div></article>
+            <article class="card metric-card"><span class="metric-icon orange"></span><div><span class="metric-label">0 Ft-os hirdetések</span><strong class="metric-value"><%= stats.freeListings %></strong></div></article>
+            <article class="card metric-card"><span class="metric-icon"></span><div><span class="metric-label">Oltott állatok</span><strong class="metric-value"><%= stats.vaccinated %><span class="metric-note">/ <%= stats.animals %> állat</span></strong></div></article>
+            <article class="card metric-card"><span class="metric-icon"></span><div><span class="metric-label">Chippel rendelkező állatok</span><strong class="metric-value"><%= stats.chipped %><span class="metric-note">/ <%= stats.animals %> állat</span></strong></div></article>
+          </section>
+
+          <section class="panel-grid">
+            <article class="card" id="statuses">
+              <div class="panel-heading"><h2>Hirdetések állapot szerint</h2><span class="panel-caption">Összesen: <%= stats.animals %></span></div>
+              <% if (breakdowns.statuses.length) { %>
+                <% breakdowns.statuses.forEach((item) => { const width = stats.animals ? Math.max(4, item.count / stats.animals * 100) : 0; %>
+                  <div class="bar-row">
+                    <div class="bar-label"><span><%= item.label %></span><strong><%= item.count %></strong></div>
+                    <div class="bar-track"><div class="bar-fill" style="width: <%= width %>%"></div></div>
+                  </div>
+                <% }); %>
+              <% } else { %><p class="empty">Még nincs hirdetés.</p><% } %>
+            </article>
+
+            <article class="card" id="species">
+              <div class="panel-heading"><h2>Leggyakoribb állatfajok</h2><span class="panel-caption">Top 8</span></div>
+              <% if (breakdowns.species.length) { %>
+                <% breakdowns.species.forEach((item) => { const width = stats.animals ? Math.max(4, item.count / stats.animals * 100) : 0; %>
+                  <div class="bar-row">
+                    <div class="bar-label"><span><%= item.label %></span><strong><%= item.count %></strong></div>
+                    <div class="bar-track"><div class="bar-fill orange" style="width: <%= width %>%"></div></div>
+                  </div>
+                <% }); %>
+              <% } else { %><p class="empty">Még nincs fajadat.</p><% } %>
+            </article>
+
+            <article class="card" id="places">
+              <div class="panel-heading"><h2>Hirdetések település szerint</h2><span class="panel-caption">Top 8</span></div>
+              <% if (breakdowns.cities.length) { %>
+                <div class="pills"><% breakdowns.cities.forEach((item) => { %><span class="pill"><%= item.label %> - <strong><%= item.count %></strong></span><% }); %></div>
+              <% } else { %><p class="empty">Még nincs településadat.</p><% } %>
+            </article>
+
+
+          </section>
+
+          <section class="card listings" id="recent">
+            <div class="panel-heading"><h2>Legutóbbi hirdetések</h2><span class="panel-caption">Utolsó 8</span></div>
+            <% if (recentAnimals.length) { %>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Állat</th><th>Faj</th><th>Település</th><th>Állapot</th><th>Ár</th></tr></thead>
+                <tbody><% recentAnimals.forEach((animal) => { %>
+                  <tr>
+                    <td><strong><%= animal.allatnev || 'Névtelen' %></strong></td>
+                    <td><%= animal.species || 'Nincs megadva' %></td>
+                    <td><%= animal.city || 'Nincs megadva' %></td>
+                    <td><span class="status-tag"><%= animal.status || 'Nincs megadva' %></span></td>
+                    <td><%= Number(animal.price || 0).toLocaleString('hu-HU') %> Ft</td>
+                  </tr>
+                <% }); %></tbody>
+              </table></div>
+            <% } else { %><p class="empty">Még nincs megjeleníthető hirdetés.</p><% } %>
+          </section>
+        <% } %>
+        <% if (dashboardError) { %><p class="empty">Az adatok lekérése most nem sikerült.</p><% } %>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
