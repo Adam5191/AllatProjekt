@@ -49,6 +49,10 @@ describe('Backend és fiók API', () => {
         expect(response.status).toBe(200);
         expect(response.text).toContain('Backend áttekintő');
         expect(response.text).toContain('/api/auth/register');
+        expect(response.text).toContain('href="/">Frontend megnyitása</a>');
+        expect(response.text).toContain('href="/login">Bejelentkezés</a>');
+        expect(response.text).toContain('href="/register">Regisztráció</a>');
+        expect(response.text).not.toContain('http://localhost:3000');
     });
 
     it('renders the dashboard with a database-unavailable message', async () => {
