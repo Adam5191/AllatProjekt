@@ -246,7 +246,7 @@ const Upload = () => {
               )}
             </div>
           </fieldset>
-          <div className="upload-bottom-row"><button className="upload-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Feltöltés...' : '↥ Hirdetés feltöltése'}</button></div>
+          <div className="upload-bottom-row"><button className="upload-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Feltöltés...' : 'Hirdetés feltöltése'}</button></div>
           {error && <p role="alert" className="upload-message upload-message-error">{error} {error.includes('jelentkezz be') && <Link to="/login">Bejelentkezés</Link>}</p>}
           {success && <p role="status" className="upload-message">{success}</p>}
         </form>
