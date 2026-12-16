@@ -139,7 +139,7 @@
   display: flex;
   justify-content: space-between;
   overflow: hidden;
-  padding: 1rem;
+  padding: 1rem 116px 1rem 1rem;
   position: relative;
 }
 
@@ -163,13 +163,15 @@
 }
 
 .home-kategoria img {
-  align-self: end;
-  height: 95px;
-  margin: -1rem -1rem -1rem 0;
+  height: 100%;
+  margin: 0;
   mix-blend-mode: multiply;
   object-fit: cover;
-  object-position: center top;
-  width: 80px;
+  object-position: center;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 100px;
 }
 
 .home-kategoria-zold {
@@ -552,8 +554,8 @@
   }
 
   .home-hero {
-    min-height: 470px;
-    padding: 1.8rem 1rem 1rem;
+    min-height: 0;
+    padding: 1.8rem 1rem 9rem;
   }
 
   .home-hero-szoveg {
@@ -565,10 +567,12 @@
   }
 
   .home-hero-kep {
-    bottom: 90px;
-    height: 210px;
+    bottom: 0;
+    height: 135px;
     opacity: 0.82;
-    width: 75%;
+    padding: 0;
+    top: auto;
+    width: 58%;
   }
 
   .home-bizalom {
@@ -677,10 +681,10 @@
 }
 
 @media (max-width: 520px) {
-  .home-hero { min-height: 430px; }
+  .home-hero { min-height: 0; padding-bottom: 9rem; }
   .home-hero-szoveg { max-width: 100%; }
   .home-hero h1 { font-size: 2.25rem; }
-  .home-hero-kep { bottom: 1.5rem; height: 150px; width: 55%; }
+  .home-hero-kep { bottom: 0; height: 135px; padding: 0; top: auto; width: 58%; }
   .home-gombok { position: relative; z-index: 4; }
   .home-gomb { font-size: 0.78rem; padding: 0.7rem 0.9rem; }
   .home-bizalom { max-width: 75%; }
