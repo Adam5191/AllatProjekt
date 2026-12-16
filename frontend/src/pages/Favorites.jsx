@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiFetch, getAuth, mediaUrl } from '../api';
-import { getFavorites, saveFavorites } from '../favoriteStorage';
+import { getAuth, mediaUrl } from '../api';
+import { migrateLegacyFavorites } from '../favoriteStorage';
 import LikeButton from '../components/LikeButton';
 import './Favorites.css';
 
@@ -18,31 +18,14 @@ const Favorites = () => {
         return;
       }
 
-      const ids = getFavorites();
-      if (!ids.length) {
+      try {
+        const result = await migrateLegacyFavorites();
+        setAnimals(result.animals || []);
+      } catch (error) {
         setAnimals([]);
+      } finally {
         setLoading(false);
-        return;
       }
-
-      const results = await Promise.allSettled(ids.map((id) => apiFetch(`/animals/${id}`)));
-      const visibleAnimals = [];
-      const visibleIds = [];
-
-      results.forEach((result, index) => {
-        const animal = result.status === 'fulfilled' ? result.value.animal : null;
-        if (animal && animal.listingType !== 'sold') {
-          visibleAnimals.push(animal);
-          visibleIds.push(ids[index]);
-        }
-      });
-
-      if (visibleIds.length !== ids.length) {
-        saveFavorites(visibleIds);
-        window.dispatchEvent(new Event('allatborze-favorites-change'));
-      }
-      setAnimals(visibleAnimals);
-      setLoading(false);
     };
 
     loadFavorites();
@@ -80,7 +63,7 @@ const Favorites = () => {
                   ? <img src={mediaUrl(animal.photos[0])} alt={animal.name || 'Állat'} />
                   : <img src="/images/no-photo.svg" alt="Nincs feltöltött kép" />}
                 <div className="favorites-card-content">
-                  <span className="animals-badge">{animal.listingType === 'sold' ? 'Elkelt' : 'Eladó'}</span>
+                  <span className="animals-badge">Eladó</span>
                   <h2>{animal.name || 'Névtelen állat'}</h2>
                   <p>{animal.city || 'Helyszín nincs megadva'}</p>
                   <p>{animal.species || 'Faj nincs megadva'}{animal.breed ? ` - ${animal.breed}` : ''}</p>

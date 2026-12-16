@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch, saveAuth } from '../api';
+import { migrateLegacyFavorites } from '../favoriteStorage';
 import './Auth.css';
 
 const icons = {
@@ -91,6 +92,7 @@ function Auth({ mode }) {
         setSuccess(result.message);
       } else {
         saveAuth(result);
+        migrateLegacyFavorites().catch(() => {});
         const returnPath = location.state?.from;
         navigate(typeof returnPath === 'string' && returnPath.startsWith('/') && !returnPath.startsWith('//') ? returnPath : '/');
       }

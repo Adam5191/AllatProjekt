@@ -494,4 +494,56 @@ describe('Backend és fiók API', () => {
         expect(Animal.deleteMany).toHaveBeenCalledWith({ feltoltoid: ownerId });
         expect(User.findByIdAndDelete).toHaveBeenCalledWith(ownerId);
     });
+
+    it('stores, lists and removes authenticated favorites in the database model', async () => {
+        const animalId = '507f1f77bcf86cd799439012';
+        const user = {
+            id: '507f1f77bcf86cd799439011',
+            role: 'user',
+            favorites: [],
+            save: jest.fn().mockResolvedValue(undefined),
+        };
+        const animal = {
+            _id: animalId,
+            statusz: 'sale',
+            allatnev: 'Mancs',
+            leiras: { osztaly: 'Kutya', faj: 'Mopsz', kor: new Date(), szoveg: 'Barátságos' },
+            orvosilap: { oltas: true, chip: false },
+            ar: 10000,
+            kepek: [],
+            telepules: 'Budapest',
+            toObject: function () { return { ...this }; },
+        };
+
+        User.findById.mockResolvedValue(user);
+        Animal.findById.mockResolvedValue(animal);
+
+        const token = createToken(user.id);
+        const addResponse = await request(app)
+            .put(`/api/auth/favorites/${animalId}`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(addResponse.status).toBe(200);
+        expect(user.favorites).toEqual([animalId]);
+        expect(user.save).toHaveBeenCalledTimes(1);
+
+        Animal.find.mockReturnValue({
+            populate: jest.fn().mockResolvedValue([animal]),
+        });
+        const listResponse = await request(app)
+            .get('/api/auth/favorites')
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(listResponse.status).toBe(200);
+        expect(listResponse.body.favorites).toEqual([animalId]);
+        expect(listResponse.body.animals[0].name).toBe('Mancs');
+
+        const removeResponse = await request(app)
+            .delete(`/api/auth/favorites/${animalId}`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(removeResponse.status).toBe(200);
+        expect(user.favorites).toEqual([]);
+        expect(user.save).toHaveBeenCalledTimes(2);
+    });
 });

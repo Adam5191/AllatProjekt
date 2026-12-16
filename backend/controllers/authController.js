@@ -1,8 +1,9 @@
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Animal = require('../models/Animal');
-const { removeAnimalPhotos } = require('./animalController');
+const { removeAnimalPhotos, normalizeAnimal } = require('./animalController');
 const { createToken } = require('../utils/authToken');
 const { sendPasswordResetEmail } = require('../services/emailService');
 
@@ -216,4 +217,71 @@ async function verifyPassword(user, password) {
     return true;
 }
 
-module.exports = { forgotPassword, login, register, resetPassword, verifyPassword, deleteAccount, getAccount, updateAccountName, changePassword };
+async function getFavorites(req, res, next) {
+    try {
+        const favoriteIds = (req.user.favorites || []).map((id) => String(id));
+        if (!favoriteIds.length) return res.json({ favorites: [], animals: [] });
+
+        const animals = await Animal.find({
+            _id: { $in: favoriteIds },
+            statusz: 'sale',
+        }).populate('feltoltoid', 'felhasznalonev');
+
+        const animalsById = new Map(animals.map((animal) => [String(animal._id), animal]));
+        const orderedAnimals = favoriteIds
+            .map((id) => animalsById.get(id))
+            .filter(Boolean)
+            .map((animal) => normalizeAnimal(animal, { includeContact: false }));
+
+        return res.json({
+            favorites: orderedAnimals.map((animal) => String(animal._id)),
+            animals: orderedAnimals,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function addFavorite(req, res, next) {
+    try {
+        const animalId = req.params.animalId;
+        if (!mongoose.isValidObjectId(animalId)) {
+            return res.status(400).json({ message: 'Érvénytelen hirdetésazonosító.' });
+        }
+
+        const animal = await Animal.findById(animalId);
+        if (!animal || animal.statusz === 'sold') {
+            return res.status(404).json({ message: 'A hirdetés már nem elérhető.' });
+        }
+
+        const favoriteIds = (req.user.favorites || []).map((id) => String(id));
+        if (!favoriteIds.includes(String(animalId))) {
+            req.user.favorites = [...favoriteIds, String(animalId)];
+            await req.user.save();
+        }
+
+        return res.json({ message: 'A hirdetés hozzáadva a kedvencekhez.', favorite: String(animalId) });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function removeFavorite(req, res, next) {
+    try {
+        const animalId = req.params.animalId;
+        if (!mongoose.isValidObjectId(animalId)) {
+            return res.status(400).json({ message: 'Érvénytelen hirdetésazonosító.' });
+        }
+
+        req.user.favorites = (req.user.favorites || [])
+            .map((id) => String(id))
+            .filter((id) => id !== String(animalId));
+        await req.user.save();
+
+        return res.json({ message: 'A hirdetés eltávolítva a kedvencekből.', favorite: String(animalId) });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { forgotPassword, login, register, resetPassword, verifyPassword, deleteAccount, getAccount, updateAccountName, changePassword, getFavorites, addFavorite, removeFavorite };

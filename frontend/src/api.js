@@ -16,6 +16,7 @@ export function saveAuth(auth) {
 
 export function clearAuth() {
   localStorage.removeItem(AUTH_STORAGE_KEY);
+  localStorage.removeItem('allatborze-favorites');
   window.dispatchEvent(new Event('allatborze-auth-change'));
 }
 

@@ -362,6 +362,7 @@ module.exports = {
     listAnimals,
     listMyAnimals,
     removeAnimalPhotos,
+    normalizeAnimal,
     updateMyAnimalStatus,
     updateMyAnimal,
 };

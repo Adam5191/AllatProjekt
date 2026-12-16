@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     passwordResetToken: { type: String, default: undefined, select: false, index: true },
     passwordResetExpires: { type: Date, default: undefined, select: false },
+    favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'animal' }],
 }, { timestamps: true });
 
 module.exports = mongoose.model('user', userSchema);
