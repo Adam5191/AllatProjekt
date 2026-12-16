@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch, saveAuth } from '../api';
 import { migrateLegacyFavorites } from '../favoriteStorage';
@@ -42,6 +42,7 @@ function Auth({ mode }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const privacyDialogRef = useRef(null);
 
   useEffect(() => {
     if (isResetPassword && resetToken) {
@@ -137,7 +138,15 @@ function Auth({ mode }) {
             />}
             {!isForgotPassword && <AuthField icon="lock" label={isResetPassword ? 'Új jelszó' : 'Jelszó'} name="password" type="password" minLength="8" maxLength="72" autoComplete={isRegister || isResetPassword ? 'new-password' : 'current-password'} required />}
             {(isRegister || isResetPassword) && <AuthField icon="lock" label="Jelszó megerősítése" name="password-confirmation" type="password" minLength="8" maxLength="72" autoComplete="new-password" required />}
-            {isRegister && <label className="auth-consent"><input type="checkbox" name="consent" /><span>Elfogadom az adatkezelési tájékoztatót</span></label>}
+            {isRegister && <div className="auth-consent">
+              <input id="auth-consent" type="checkbox" name="consent" />
+              <span className="auth-consent-copy">
+                <label htmlFor="auth-consent">Elfogadom az</label>{' '}
+                <button className="auth-text-button" type="button" onClick={() => privacyDialogRef.current?.showModal()}>
+                  adatkezelési tájékoztatót
+                </button>
+              </span>
+            </div>}
             {error && <p className="auth-error" role="alert">{error}</p>}
             {success && <p className="auth-success" role="status">{success}</p>}
             {!(isResetPassword && success) && <button className={`auth-submit ${isRegister ? 'auth-submit-register' : ''}`} type="submit" disabled={isSubmitting}>
@@ -158,6 +167,26 @@ function Auth({ mode }) {
           {(isForgotPassword || isResetPassword) && <Link to="/login">Vissza a bejelentkezéshez</Link>}
         </div>
       </section>
+      <dialog
+        className="privacy-dialog"
+        ref={privacyDialogRef}
+        aria-labelledby="privacy-dialog-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) privacyDialogRef.current?.close();
+        }}
+      >
+        <div className="privacy-dialog-content">
+          <div className="privacy-dialog-heading">
+            <h2 id="privacy-dialog-title">Adatkezelési tájékoztató</h2>
+            <form method="dialog"><button className="privacy-dialog-close" type="submit" aria-label="Tájékoztató bezárása">×</button></form>
+          </div>
+          <p>Az <strong>Állatbörze</strong> weboldalon megadott személyes adatok adatkezelője <strong>Hegedűs Ádám</strong>.</p>
+          <p>Regisztrációkor a felhasználónév, az e-mail-cím és a jelszó kerül rögzítésre. A jelszót nem olvasható formában, hanem hashként tároljuk. Hirdetés feladásakor az állatra és a hirdetésre vonatkozó adatokat, valamint a megadott kapcsolattartási adatokat is kezeljük. A hirdetésben megadott adatok egy része más felhasználók számára is látható lehet.</p>
+          <p><strong>A felhasználók adatait nem adjuk el senkinek.</strong> A fiók- és hirdetési adatokat az adatbázisunkban tároljuk, amelyhez csak az arra jogosultak férhetnek hozzá. A hirdetésképeket külső képtároló szolgáltatás, a jelszó-visszaállító e-mailek kézbesítését pedig külső e-mail-szolgáltató kezeli.</p>
+          <p>Az adatokat a fiók és a szolgáltatás működtetéséhez szükséges ideig kezeljük. A felhasználó kérheti adatai helyesbítését vagy törlését, illetve tájékoztatást kérhet az adatkezelésről az alábbi e-mail-címen.</p>
+          <p><strong>Adatkezelő:</strong> Hegedűs Ádám<br /><strong>Kapcsolat:</strong> <a href="mailto:hegedus.adam@szbiszeged.hu">hegedus.adam@szbiszeged.hu</a></p>
+        </div>
+      </dialog>
     </main>
   );
 }

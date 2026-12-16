@@ -21,7 +21,7 @@ const Favorites = () => {
       try {
         const result = await migrateLegacyFavorites();
         setAnimals(result.animals || []);
-      } catch (error) {
+      } catch {
         setAnimals([]);
       } finally {
         setLoading(false);
