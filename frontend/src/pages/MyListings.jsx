@@ -103,6 +103,7 @@ function MyListings() {
               <p>{animal.species}{animal.breed ? ` - ${animal.breed}` : ''}</p>
               <p>{animal.city}</p>
               <div className="my-listing-actions">
+                <Link to={`/upload/${animal._id}`} className="my-listing-status">Módosít</Link>
                 <Link to={`/animals/${animal._id}`} className="my-listing-status">Részletek</Link>
                 <button type="button" className="my-listing-status" onClick={() => changeStatus(animal)} disabled={busyId === animal._id}>
                   {busyId === animal._id ? 'Mentés...' : animal.listingType === 'sold' ? ' Újra eladóként' : ' Eladva jelölése'}

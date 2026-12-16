@@ -11,7 +11,10 @@ const Home = () => {
   useEffect(() => {
     apiFetch('/animals?limit=4')
       .then(({ animals }) => {
-        setHirdetesek((animals || []).map((animal) => ({
+        setHirdetesek((animals || [])
+          .filter((animal) => animal.listingType !== 'sold')
+          .slice(0, 4)
+          .map((animal) => ({
           azonosito: animal._id,
           nev: animal.name || animal.allatnev,
           hely: animal.city || animal.telepules,

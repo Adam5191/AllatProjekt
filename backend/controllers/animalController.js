@@ -37,6 +37,7 @@ function normalizeAnimal(animal, { includeContact = true } = {}) {
         vaccinated: item.orvosilap?.oltas || false,
         chipped: item.orvosilap?.chip || false,
         priceType: item.ar === 0 ? 'free' : 'paid',
+        price: item.ar ?? 0,
         city: item.telepules || '',
         contactMethod: item.kapcsolatModja || 'phone',
         phone: item.kapcsolatiTelefon || '',
@@ -160,6 +161,7 @@ async function getAnimal(req, res, next) {
         }
         const animal = await Animal.findById(req.params.id).populate('feltoltoid', 'felhasznalonev');
         if (!animal) return res.status(404).json({ message: 'A hirdetés nem található.' });
+        if (animal.statusz === 'sold') return res.status(410).json({ message: 'Ez a hirdetés már elkelt.' });
         return res.json({ animal: normalizeAnimal(animal, { includeContact: false }) });
     } catch (error) {
         return next(error);
@@ -261,6 +263,97 @@ async function createAnimal(req, res, next) {
     }
 }
 
+async function updateMyAnimal(req, res, next) {
+    let uploadedPhotos = [];
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ message: 'Érvénytelen hirdetésazonosító.' });
+        }
+
+        const animal = await Animal.findOne({ _id: req.params.id, feltoltoid: req.user.id });
+        if (!animal) return res.status(404).json({ message: 'A hirdetés nem található a saját hirdetéseid között.' });
+
+        const body = req.body || {};
+        const name = String(body.name || body.allatnev || '').trim();
+        const species = String(body.species || '').trim();
+        const breed = String(body.breed || '').trim();
+        const city = String(body.city || body.telepules || '').trim();
+        const description = String(body.description || '').trim();
+        const birthMonth = body.birthMonth || '';
+        const birthDate = parseBirthDate(birthMonth);
+
+        if (!name || !species || !city || !description) {
+            return res.status(400).json({ message: 'Az állat neve, faja, települése és leírása kötelező.' });
+        }
+        if (!birthMonth || !birthDate) return res.status(400).json({ message: 'Érvénytelen születési dátum.' });
+
+        const priceType = body.priceType || 'paid';
+        const price = priceType === 'paid' ? Number(body.price) : 0;
+        if (!ALLOWED_PRICE_TYPES.includes(priceType)) {
+            return res.status(400).json({ message: 'Érvénytelen árkategória.' });
+        }
+        if (priceType === 'paid' && (!Number.isFinite(price) || price < 0)) {
+            return res.status(400).json({ message: 'Adj meg egy érvényes, nem negatív árat.' });
+        }
+
+        const contactMethod = body.contactMethod || 'phone';
+        const phone = String(body.phone || '').trim();
+        const email = String(body.email || '').trim().toLowerCase();
+        if (!['phone', 'email'].includes(contactMethod)) {
+            return res.status(400).json({ message: 'Érvénytelen kapcsolatfelvételi mód.' });
+        }
+        if (contactMethod === 'phone' && !phone) {
+            return res.status(400).json({ message: 'A telefonszám megadása szükséges.' });
+        }
+        if (contactMethod === 'email' && !email) {
+            return res.status(400).json({ message: 'Az e-mail cím megadása szükséges.' });
+        }
+
+        let requestedExistingPhotos = [];
+        if (body.existingPhotos) {
+            try {
+                requestedExistingPhotos = JSON.parse(body.existingPhotos);
+            } catch {
+                return res.status(400).json({ message: 'Érvénytelen képadatok.' });
+            }
+        }
+        if (!Array.isArray(requestedExistingPhotos)) {
+            return res.status(400).json({ message: 'Érvénytelen képadatok.' });
+        }
+        const oldPhotos = animal.kepek || [];
+        const keptPhotos = requestedExistingPhotos.filter((photo) => oldPhotos.includes(photo)).slice(0, 5);
+
+        uploadedPhotos = await uploadPhotos(req.files || []);
+        const finalPhotos = [...keptPhotos, ...uploadedPhotos].slice(0, 5);
+        const removedPhotos = oldPhotos.filter((photo) => !finalPhotos.includes(photo));
+
+        animal.statusz = animal.statusz === 'sold' ? 'sold' : 'sale';
+        animal.allatnev = name;
+        animal.leiras.osztaly = species;
+        animal.leiras.faj = breed || species;
+        animal.leiras.nem = ['male', 'female'].includes(body.gender) ? body.gender : '';
+        animal.leiras.kor = birthDate;
+        animal.leiras.szoveg = description;
+        animal.orvosilap.oltas = parseBoolean(body.vaccinated);
+        animal.orvosilap.chip = parseBoolean(body.chipped);
+        animal.ar = price;
+        animal.telepules = city;
+        animal.fajta = breed;
+        animal.arTipus = priceType;
+        animal.kapcsolatModja = contactMethod;
+        animal.kapcsolatiTelefon = phone;
+        animal.kapcsolatiEmail = email;
+        animal.kepek = finalPhotos;
+
+        await animal.save();
+        if (removedPhotos.length) await deletePhotos(removedPhotos);
+        return res.json({ animal: normalizeAnimal(animal) });
+    } catch (error) {
+        if (uploadedPhotos.length) await deletePhotos(uploadedPhotos);
+        return next(error);
+    }
+}
+
 module.exports = {
     createAnimal,
     deleteMyAnimal,
@@ -270,4 +363,5 @@ module.exports = {
     listMyAnimals,
     removeAnimalPhotos,
     updateMyAnimalStatus,
+    updateMyAnimal,
 };

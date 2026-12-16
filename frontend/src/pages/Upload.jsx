@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { apiFetch, getAuth } from '../api';
+import { Link, useParams } from 'react-router-dom';
+import { apiFetch, getAuth, mediaUrl } from '../api';
 import './Upload.css';
 
 const MONTHS = ['Január', 'Február', 'Március', 'Április', 'Május', 'Június', 'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'];
 
 const Upload = () => {
+  const { id } = useParams();
+  const isEditing = Boolean(id);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,6 +18,9 @@ const Upload = () => {
   const [birthMenuOpen, setBirthMenuOpen] = useState(false);
   const [birthYear, setBirthYear] = useState('');
   const [birthMonth, setBirthMonth] = useState('');
+  const [existingAnimal, setExistingAnimal] = useState(null);
+  const [existingPhotos, setExistingPhotos] = useState([]);
+  const [price, setPrice] = useState('');
   const birthMenuRef = useRef(null);
 
   const currentYear = new Date().getFullYear();
@@ -26,6 +31,34 @@ const Upload = () => {
     () => selectedPhotos.map((photo) => URL.createObjectURL(photo)),
     [selectedPhotos]
   );
+
+  useEffect(() => {
+    if (!isEditing) return undefined;
+    let cancelled = false;
+    apiFetch('/animals/mine', { auth: true })
+      .then((result) => {
+        const animal = (result.animals || []).find((item) => item._id === id);
+        if (cancelled) return;
+        if (!animal) {
+          setError('A hirdetés nem található a saját hirdetéseid között.');
+          return;
+        }
+        setExistingAnimal(animal);
+        setExistingPhotos(animal.photos || []);
+        setPrice(animal.priceType === 'free' ? '' : String(animal.price ?? ''));
+        setPriceType(animal.priceType || 'paid');
+        setContactMethod(animal.contactMethod || 'phone');
+        if (animal.birthMonth) {
+          const [year, month] = animal.birthMonth.split('-');
+          setBirthYear(year || '');
+          setBirthMonth(month || '');
+        }
+      })
+      .catch((requestError) => {
+        if (!cancelled) setError(requestError.message);
+      });
+    return () => { cancelled = true; };
+  }, [id, isEditing]);
 
   useEffect(() => {
     function closeBirthMenu(event) {
@@ -45,7 +78,7 @@ const Upload = () => {
   function handlePhotoFiles(files, input) {
     const newlySelected = Array.from(files || []);
     const combinedPhotos = [...selectedPhotos, ...newlySelected];
-    if (combinedPhotos.length > 5) {
+    if (existingPhotos.length + combinedPhotos.length > 5) {
       setError('Legfeljebb 5 képet választhatsz ki.');
       if (input) input.value = '';
       return;
@@ -104,17 +137,24 @@ const Upload = () => {
     for (const photo of selectedPhotos) {
       payload.append('photos', photo);
     }
+    if (isEditing) payload.set('existingPhotos', JSON.stringify(existingPhotos));
 
     setIsSubmitting(true);
     try {
-      await apiFetch('/animals', { method: 'POST', body: payload, auth: true });
-      form.reset();
-      setSelectedPhotos([]);
-      setBirthYear('');
-      setBirthMonth('');
-      setBirthMenuOpen(false);
-      setContactMethod('phone');
-      setSuccess('A hirdetés sikeresen felkerült.');
+      await apiFetch(isEditing ? `/animals/${id}` : '/animals', {
+        method: isEditing ? 'PATCH' : 'POST',
+        body: payload,
+        auth: true,
+      });
+      if (!isEditing) {
+        form.reset();
+        setSelectedPhotos([]);
+        setBirthYear('');
+        setBirthMonth('');
+        setBirthMenuOpen(false);
+        setContactMethod('phone');
+      }
+      setSuccess(isEditing ? 'A hirdetés módosítása sikeres.' : 'A hirdetés sikeresen felkerült.');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -126,16 +166,16 @@ const Upload = () => {
     <main className="upload-page">
       <div className="upload-container">
         <header className="upload-heading">
-          <h1><span aria-hidden="true">⬆️</span> Állat feltöltése</h1>
-          <p>Töltsd ki az adatokat, és add fel a hirdetést pár perc alatt.</p>
+          <h1><span aria-hidden="true">⬆️</span> {isEditing ? 'Hirdetés módosítása' : 'Állat feltöltése'}</h1>
+          <p>{isEditing ? 'Frissítsd a hirdetés adatait, majd mentsd el a változtatásokat.' : 'Töltsd ki az adatokat, és add fel a hirdetést pár perc alatt.'}</p>
         </header>
 
-        <form className="upload-card" onSubmit={handleSubmit}>
+        <form className="upload-card" onSubmit={handleSubmit} key={isEditing ? existingAnimal?._id || 'loading' : 'new'}>
           <div className="upload-fields-grid">
-            <label className="upload-field"><span> Állat neve</span><input type="text" name="animal-name" required /></label>
-            <label className="upload-field"><span> Faj</span><select name="species" defaultValue="kutya" required><option value="kutya">Kutya</option><option value="macska">Macska</option><option value="madar">Madár</option><option value="ragcsalo">Rágcsáló</option><option value="hullo">Hüllő</option><option value="egyeb">Egyéb</option></select></label>
-            <label className="upload-field"><span> Fajta</span><input type="text" name="breed" /></label>
-            <label className="upload-field"><span>Állat neme</span><select name="gender" defaultValue=""><option value="">Nincs megadva</option><option value="female">Nőstény</option><option value="male">Hím</option></select></label>
+            <label className="upload-field"><span> Állat neve</span><input type="text" name="animal-name" defaultValue={existingAnimal?.name || ''} required /></label>
+            <label className="upload-field"><span> Faj</span><select name="species" defaultValue={existingAnimal?.species || 'kutya'} required><option value="kutya">Kutya</option><option value="macska">Macska</option><option value="madar">Madár</option><option value="ragcsalo">Rágcsáló</option><option value="hullo">Hüllő</option><option value="egyeb">Egyéb</option></select></label>
+            <label className="upload-field"><span> Fajta</span><input type="text" name="breed" defaultValue={existingAnimal?.breed || ''} /></label>
+            <label className="upload-field"><span>Állat neme</span><select name="gender" defaultValue={existingAnimal?.gender || ''}><option value="">Nincs megadva</option><option value="female">Nőstény</option><option value="male">Hím</option></select></label>
             <label className="upload-field"><span> Születési év és hónap</span>
               <div className="birth-menu" ref={birthMenuRef}>
                 <button
@@ -194,11 +234,11 @@ const Upload = () => {
               </div>
               <small id="birth-month-hint">A hirdetésen ebből jelenítjük meg az állat korát.</small>
             </label>
-            <label className="upload-field"><span> Ár (Ft)</span><div className="upload-price-control"><input type="number" name="price" min="0" placeholder="Összeg" value={priceType === 'free' ? '' : undefined} onChange={() => {}} style={{ display: priceType === 'free' ? 'none' : 'block' }} /><select name="price-type" aria-label="Ár típusa" value={priceType} onChange={(event) => setPriceType(event.target.value)}><option value="paid">Fizetős</option><option value="free">Ingyenes</option></select></div></label>
-            <label className="upload-field"><span> Település</span><input type="text" name="city" required /></label>
+            <label className="upload-field"><span> Ár (Ft)</span><div className="upload-price-control"><input type="number" name="price" min="0" placeholder="Összeg" value={priceType === 'free' ? '' : price} onChange={(event) => setPrice(event.target.value)} style={{ display: priceType === 'free' ? 'none' : 'block' }} /><select name="price-type" aria-label="Ár típusa" value={priceType} onChange={(event) => setPriceType(event.target.value)}><option value="paid">Fizetős</option><option value="free">Ingyenes</option></select></div></label>
+            <label className="upload-field"><span> Település</span><input type="text" name="city" defaultValue={existingAnimal?.city || ''} required /></label>
           </div>
 
-          <label className="upload-field upload-description"><span> Leírás</span><textarea name="description" rows="4" required /></label>
+          <label className="upload-field upload-description"><span> Leírás</span><textarea name="description" rows="4" defaultValue={existingAnimal?.description || ''} required /></label>
           <fieldset className="upload-photos">
             <legend> Fotók</legend>
             <label
@@ -215,6 +255,17 @@ const Upload = () => {
               <span>Húzd ide a képeket, vagy válassz a számítógépedről (legfeljebb 5 darabot)</span>
               <span className="upload-file-button">+ Képek kiválasztása</span>
             </label>
+            {isEditing && existingPhotos.length > 0 && (
+              <ul className="upload-selected-photos" aria-label="Meglévő képek">
+                {existingPhotos.map((photo, index) => (
+                  <li className="upload-selected-photo" key={photo}>
+                    <img src={mediaUrl(photo)} alt={`Meglévő kép ${index + 1}`} />
+                    <span>Mentett kép</span>
+                    <button type="button" className="upload-remove-photo" aria-label="Kép eltávolítása" onClick={() => setExistingPhotos((photos) => photos.filter((item) => item !== photo))}>×</button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {selectedPhotos.length > 0 && (
               <ul className="upload-selected-photos" aria-live="polite">
                 {selectedPhotos.map((photo, index) => (
@@ -231,8 +282,8 @@ const Upload = () => {
           <fieldset className="upload-medical">
             <legend> Orvosi adatok</legend>
             <div className="upload-checks">
-              <label><input type="checkbox" name="vaccinated" /> Oltva van</label>
-              <label><input type="checkbox" name="chipped" /> Chippel ellátva</label>
+              <label><input type="checkbox" name="vaccinated" defaultChecked={Boolean(existingAnimal?.vaccinated)} /> Oltva van</label>
+              <label><input type="checkbox" name="chipped" defaultChecked={Boolean(existingAnimal?.chipped)} /> Chippel ellátva</label>
             </div>
           </fieldset>
           <fieldset className="upload-contact">
@@ -240,13 +291,13 @@ const Upload = () => {
             <div className="upload-contact-options"><label><input type="radio" name="contact-method" value="phone" checked={contactMethod === 'phone'} onChange={() => setContactMethod('phone')} /> Telefonszám</label><label><input type="radio" name="contact-method" value="email" checked={contactMethod === 'email'} onChange={() => setContactMethod('email')} /> E-mail cím</label></div>
             <div className="upload-contact-fields">
               {contactMethod === 'phone' ? (
-                <label className="upload-field"><span> Telefonszám</span><input type="tel" name="phone" placeholder="+36 30 123 4567" required /></label>
+                <label className="upload-field"><span> Telefonszám</span><input type="tel" name="phone" defaultValue={existingAnimal?.phone || ''} placeholder="+36 30 123 4567" required /></label>
               ) : (
-                <label className="upload-field"><span> E-mail cím</span><input type="email" name="email" placeholder="pelda@email.hu" required /></label>
+                <label className="upload-field"><span> E-mail cím</span><input type="email" name="email" defaultValue={existingAnimal?.email || ''} placeholder="pelda@email.hu" required /></label>
               )}
             </div>
           </fieldset>
-          <div className="upload-bottom-row"><button className="upload-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Feltöltés...' : 'Hirdetés feltöltése'}</button></div>
+          <div className="upload-bottom-row"><button className="upload-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? (isEditing ? 'Mentés...' : 'Feltöltés...') : (isEditing ? 'Változtatások mentése' : 'Hirdetés feltöltése')}</button></div>
           {error && <p role="alert" className="upload-message upload-message-error">{error} {error.includes('jelentkezz be') && <Link to="/login">Bejelentkezés</Link>}</p>}
           {success && <p role="status" className="upload-message">{success}</p>}
         </form>

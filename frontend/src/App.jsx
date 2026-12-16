@@ -25,6 +25,7 @@ function App() {
           <Route path="/forgot-password" element={<Auth key="forgot-password" mode="forgot-password" />} />
           <Route path="/reset-password" element={<Auth key="reset-password" mode="reset-password" />} />
           <Route path="/upload" element={<Upload />} />
+          <Route path="/upload/:id" element={<Upload />} />
           <Route path="/my-listings" element={<MyListings />} />
           <Route path="/account" element={<Account />} />
           <Route path="/favorites" element={<Favorites />} />

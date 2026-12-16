@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiFetch, mediaUrl } from '../api';
-import { getFavorites } from '../favoriteStorage';
+import { apiFetch, getAuth, mediaUrl } from '../api';
+import { getFavorites, saveFavorites } from '../favoriteStorage';
 import LikeButton from '../components/LikeButton';
 import './Favorites.css';
 
@@ -12,6 +12,12 @@ const Favorites = () => {
   useEffect(() => {
     const loadFavorites = async () => {
       setLoading(true);
+      if (!getAuth()?.user) {
+        setAnimals([]);
+        setLoading(false);
+        return;
+      }
+
       const ids = getFavorites();
       if (!ids.length) {
         setAnimals([]);
@@ -20,16 +26,32 @@ const Favorites = () => {
       }
 
       const results = await Promise.allSettled(ids.map((id) => apiFetch(`/animals/${id}`)));
-      setAnimals(results
-        .filter((result) => result.status === 'fulfilled')
-        .map((result) => result.value.animal)
-        .filter(Boolean));
+      const visibleAnimals = [];
+      const visibleIds = [];
+
+      results.forEach((result, index) => {
+        const animal = result.status === 'fulfilled' ? result.value.animal : null;
+        if (animal && animal.listingType !== 'sold') {
+          visibleAnimals.push(animal);
+          visibleIds.push(ids[index]);
+        }
+      });
+
+      if (visibleIds.length !== ids.length) {
+        saveFavorites(visibleIds);
+        window.dispatchEvent(new Event('allatborze-favorites-change'));
+      }
+      setAnimals(visibleAnimals);
       setLoading(false);
     };
 
     loadFavorites();
     window.addEventListener('allatborze-favorites-change', loadFavorites);
-    return () => window.removeEventListener('allatborze-favorites-change', loadFavorites);
+    window.addEventListener('allatborze-auth-change', loadFavorites);
+    return () => {
+      window.removeEventListener('allatborze-favorites-change', loadFavorites);
+      window.removeEventListener('allatborze-auth-change', loadFavorites);
+    };
   }, []);
 
   return (

@@ -37,7 +37,7 @@ const Animals = () => {
     apiFetch(`/animals${params.size ? `?${params}` : ''}`)
       .then((result) => {
         if (cancelled) return;
-        setAnimals(result.animals || []);
+        setAnimals((result.animals || []).filter((animal) => animal.listingType !== 'sold'));
         setError('');
         setLoadedSearch(search);
       })
